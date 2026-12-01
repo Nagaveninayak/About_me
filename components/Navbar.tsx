@@ -7,7 +7,6 @@ export function Navbar({
   contactRef,
   skillRef,
 }: RefProps) {
-  console.log(aboutRef);
   const scrollToRef = (ref: React.MutableRefObject<HTMLElement | null>) => {
     if (ref.current) {
       const offsetTop =
@@ -21,24 +20,24 @@ export function Navbar({
 
   return (
     <nav className="z-10 w-full fixed-nav">
-      <div className="flex flex-row justify-between text-blue text-white my-3.5 mx-5">
+      <div className="flex flex-row justify-between tod-heading my-3.5 mx-5">
         <div>Nagaveni Nayak</div>
-        <div className="grid grid-cols-4 gap-x-10 text-white mr-10">
+        <div className="grid grid-cols-4 gap-x-10 mr-10">
           <a href="#about" onClick={() => scrollToRef(aboutRef)}>
             about
           </a>
-          <a href="#project" onClick={() => scrollToRef(projectRef)}>
+          <a href="#projects" onClick={() => scrollToRef(projectRef)}>
             project
           </a>
-          <a href="#project" onClick={() => scrollToRef(skillRef)}>
+          <a href="#skills" onClick={() => scrollToRef(skillRef)}>
             skills
           </a>
           <a href="#contact" onClick={() => scrollToRef(contactRef)}>
-            resume
+            contact
           </a>
         </div>
       </div>
-      <div className=" border-b-2 border-white mt-1 "></div>
+      <div className="tod-rule mt-1" />
     </nav>
   );
 }

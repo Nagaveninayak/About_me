@@ -13,13 +13,13 @@ export function Education() {
     setCurrentNav(ABOUT_MAP[title as keyof typeof ABOUT_MAP]);
     setTimeout(() => {
       setIsAnimating(false);
-    }, 500); // Duration of the animation
+    }, 220);
   };
 
   return (
-    <div className=" bg-gradient-to-r from-cardGreen/95 to-cardDarkGreen/95 my-5 p-5 rounded-lg backdrop-blur-[5px] relative">
+    <div className="glass-card my-5 p-5 relative">
       <header>
-        <h1 className="text-white font-extrabold text-2xl border-solid border-b-2 py-1 border-white">
+        <h1 className="tod-heading font-extrabold text-2xl border-solid border-b-2 py-1">
           About Me
         </h1>
       </header>
@@ -42,7 +42,7 @@ export function Education() {
         })}
       </nav>
       <section
-        className={`mt-10 ${isAnimating ? "content-enter relative" : ""}`}
+        className={`mt-10 ${isAnimating ? "panel-enter relative" : ""}`}
       >
         {currentNav === ATTRIBUTES && (
           <div className="grid grid-cols-2 gap-5">

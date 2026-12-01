@@ -6,8 +6,8 @@ export function Resume() {
     RESUME;
 
   return (
-    <div className=" bg-gradient-to-r from-cardGreen/95 to-cardDarkGreen/95 my-5 p-5 rounded-lg backdrop-blur-[5px]">
-      <h1 className="text-white font-extrabold text-2xl border-solid border-b-2 py-1 border-white">
+    <div className="glass-card my-5 p-5">
+      <h1 className="tod-heading font-extrabold text-2xl border-solid border-b-2 py-1">
         Resume
       </h1>
       <div>
