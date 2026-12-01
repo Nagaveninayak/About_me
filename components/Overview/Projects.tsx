@@ -1,49 +1,81 @@
-import { useState, useEffect } from "react";
-import Image from "next/image";
-import { Cards } from "../Common/Cards";
+import { useState } from "react";
 import { PROJECT_INFORMATION } from "@/constants/ProjectConstants";
 
 export function Projects() {
-  const [currentProject, setCurrentProject] = useState(PROJECT_INFORMATION[0]);
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [currentIndex, setCurrentIndex] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
+  const currentProject = PROJECT_INFORMATION[currentIndex];
 
-  const handleButtonClick = (item: any, index: number) => {
+  const handleSelect = (index: number) => {
+    if (index === currentIndex) return;
     setIsAnimating(true);
-    setCurrentProject(item);
-    setCurrentImageIndex(index);
-    setTimeout(() => {
-      setIsAnimating(false);
-    }, 500); // Duration of the animation
+    setCurrentIndex(index);
+    window.setTimeout(() => setIsAnimating(false), 220);
   };
 
   return (
-    <div className="bg-gradient-to-r from-cardGreen/95 to-cardDarkGreen/95 my-5 p-5 rounded-lg backdrop-blur-[5px] relative h-full">
-      <h1 className="text-white font-extrabold text-2xl border-solid border-b-2 py-1 border-white">
-        Projects / Gallery
+    <div className="glass-card my-5 p-5 relative h-full">
+      <h1 className="tod-heading font-extrabold text-2xl border-solid border-b-2 py-1 text-balance">
+        Project Gallery
       </h1>
-      <section>
-        <nav className="flex flex-row justify-start gap-x-10 mt-4">
+
+      <section className="mt-4 grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_220px] gap-4 items-start">
+        <div className="min-w-0 flex flex-col gap-3">
+          <article
+            key={currentProject.title}
+            className={`project-info-card ${isAnimating ? "panel-enter" : ""}`}
+          >
+            <h2 className="tod-heading text-xl font-bold text-balance">
+              {currentProject.project.title}
+            </h2>
+            <p className="tod-muted text-sm mt-2 text-pretty leading-relaxed">
+              {currentProject.project.description}
+            </p>
+            <a
+              href={currentProject.project.projectLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="project-link-btn mt-4 inline-flex items-center justify-center"
+            >
+              Open project
+            </a>
+          </article>
+
+          <div className="project-skills-card">
+            <p className="tod-muted text-xs uppercase tracking-wide mb-2">
+              Skills used
+            </p>
+            <div className="project-skills-scroll" role="list">
+              {currentProject.project.tools.map((tool) => (
+                <span
+                  key={`${currentProject.title}-${tool.mainTitle}`}
+                  role="listitem"
+                  className="project-skill-chip"
+                  title={tool.description}
+                >
+                  {tool.mainTitle}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <aside className="project-nav-panel" aria-label="Project list">
           {PROJECT_INFORMATION.map((item, index) => {
-            const isSelected = index === currentImageIndex;
+            const isSelected = index === currentIndex;
             return (
               <button
-                key={index}
-                onClick={() => handleButtonClick(item, index)}
-                className={`rounded-full cursor-pointer text-white px-5 py-2 bg-buttonInital ${
-                  isSelected
-                    ? "bg-buttonHover text-goldenColor border-goldenColor"
-                    : "hover:bg-buttonHover hover:text-goldenColor hover:border-goldenColor"
-                } border-2 border-buttonInital text-bold`}
+                key={item.title}
+                type="button"
+                onClick={() => handleSelect(index)}
+                className={`project-nav-item ${isSelected ? "is-active" : ""}`}
+                aria-current={isSelected ? "true" : undefined}
               >
                 {item.title}
               </button>
             );
           })}
-        </nav>
-        <div className={`${isAnimating ? "content-enter " : ""}`}>
-          <Cards projectInfo={currentProject.project} />
-        </div>
+        </aside>
       </section>
     </div>
   );

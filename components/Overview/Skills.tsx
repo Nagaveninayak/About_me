@@ -1,31 +1,29 @@
-import {
-  SKILLS_FRONTEND,
-  SKILLS_LANGUAGES,
-  SKILLS_MAP,
-  SKILLS_TITLES,
-} from "@/constants/SkillsConstants";
-import { useState } from "react";
+import { SkillsGraph } from "@/components/skills_graph";
 
-//TODO: ADD ANIMATION EFFECT
 export function Skills() {
-  const [activeSkill, setActiveSkill] = useState(SKILLS_TITLES[0]);
-  const [currentSkill, setCurrentSkill] = useState(SKILLS_LANGUAGES);
-  const [isAnimating, setIsAnimating] = useState(false);
-
-  const handleButtonClick = (title: string) => {
-    setIsAnimating(true);
-    setActiveSkill(title);
-    setCurrentSkill(SKILLS_MAP[title as keyof typeof SKILLS_MAP]);
-    setTimeout(() => {
-      setIsAnimating(false);
-    }, 500);
-  };
-
   return (
-    <div className=" bg-gradient-to-r from-cardGreen/95 to-cardDarkGreen/95 my-5 p-5 rounded-lg backdrop-blur-[5px]">
-      <h1 className="text-white font-extrabold text-2xl border-solid border-b-2 py-1 border-white">
-        Skills / Talents
+    <div className="glass-card my-5 p-5">
+      <h1 className="tod-heading font-extrabold text-2xl border-solid border-b-2 py-1 text-balance">
+        Skills
       </h1>
+      {/* Old tabular skills UI — kept for reference
+      import {
+        SKILLS_MAP,
+        SKILLS_TITLES,
+      } from "@/constants/SkillsConstants";
+      import { useState } from "react";
+
+      const [activeSkill, setActiveSkill] = useState(SKILLS_TITLES[0]);
+      const [currentSkill, setCurrentSkill] = useState(SKILLS_MAP[SKILLS_TITLES[0]]);
+      const [isAnimating, setIsAnimating] = useState(false);
+
+      const handleButtonClick = (title: string) => {
+        setIsAnimating(true);
+        setActiveSkill(title);
+        setCurrentSkill(SKILLS_MAP[title as keyof typeof SKILLS_MAP]);
+        setTimeout(() => setIsAnimating(false), 220);
+      };
+
       <nav className="flex flex-row justify-start gap-x-10 mt-4">
         {SKILLS_TITLES.map((title, index) => {
           const isActive = title === activeSkill;
@@ -45,9 +43,7 @@ export function Skills() {
         })}
       </nav>
       <section className="mt-10 relative">
-        <div
-          className={`table-container ${isAnimating ? "content-enter" : ""}`}
-        >
+        <div className={`table-container ${isAnimating ? "panel-enter" : ""}`}>
           <table className="table-fixed w-full border-tableBorder border-2 text-white">
             <thead>
               <tr>
@@ -80,6 +76,8 @@ export function Skills() {
           </table>
         </div>
       </section>
+      */}
+      <SkillsGraph />
     </div>
   );
 }

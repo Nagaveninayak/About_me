@@ -6,20 +6,20 @@ export const TodoProject = {
     projectLink: "https://github.com/Nagaveninayak/Todo-List",
     tools: [
         {
-            mainTitle: "nodejs",
-            description: "nodejs backend added"
+            mainTitle: "node",
+            description: "Node.js backend"
         },
         {
             mainTitle: "react",
-            description: "react frontend added"
+            description: "React frontend"
         },
         {
-            mainTitle: "material UI",
-            description: "material UI added"
+            mainTitle: "mongo",
+            description: "MongoDB database"
         },
         {
-            mainTitle: "mongodb",
-            description: "Mongodb for database added"
+            mainTitle: "mui",
+            description: "Material UI"
         }
     ]
 }
@@ -30,20 +30,20 @@ export const TicketManagementProject = {
     projectLink: "https://github.com/Nagaveninayak/Todo-List",
     tools: [
         {
-            mainTitle: "nodejs",
-            description: "nodejs backend added"
+            mainTitle: "next",
+            description: "Next.js frontend"
         },
         {
-            mainTitle: "react",
-            description: "react frontend added"
+            mainTitle: "nest",
+            description: "NestJS backend"
         },
         {
-            mainTitle: "material UI",
-            description: "material UI added"
+            mainTitle: "mongo",
+            description: "MongoDB database"
         },
         {
-            mainTitle: "mongodb",
-            description: "Mongodb for database added"
+            mainTitle: "ts",
+            description: "TypeScript"
         }
     ]
 }

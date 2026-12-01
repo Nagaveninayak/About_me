@@ -2,6 +2,8 @@ import React, { useRef } from "react";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { Overview } from "@/components/Overview/Overview";
+import { Nav as LeftBarNav } from "@/components/leftBar/Nav";
+import { TimeSky } from "@/components/TimeSky";
 
 function HomePage() {
   const aboutRef = useRef<HTMLDivElement>(null);
@@ -10,29 +12,27 @@ function HomePage() {
   const skillRef = useRef<HTMLDivElement>(null);
 
   return (
-    <div className="relative">
-      <div className="bg-animation">
-        <div id="stars"></div>
-        <div id="stars2"></div>
-        <div id="stars3"></div>
-        <div id="stars4"></div>
-      </div>
+    <div className="relative page-shell">
+      <TimeSky />
       <div className="content">
-        <Navbar
+        {/* <Navbar
           aboutRef={aboutRef}
           projectRef={projectRef}
           contactRef={contactRef}
           skillRef={skillRef}
-        />
-        <div className="flex flex-row  mb-5">
-          <nav className="text-white lg:basis-2/12 text-center lg:inline hidden">Left Side</nav>
-          <section className="lg:basis-8/12 lg:inline px-5 lg:px-0">
+        /> */}
+        <div className="flex flex-row mb-5 page-layout">
+          <nav className="lg:basis-2/12 text-center lg:inline hidden left-col">
+            <LeftBarNav />
+          </nav>
+          <section className="lg:basis-8/12 lg:inline px-5 lg:px-0 main-col">
             <Overview
               aboutRef={aboutRef}
               projectRef={projectRef}
               contactRef={contactRef}
               skillRef={skillRef}
             />
+            <TimeSky simulatorOnly />
           </section>
         </div>
         <Footer />

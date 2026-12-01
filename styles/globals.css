@@ -6,6 +6,16 @@
   --foreground-rgb: 0, 0, 0;
   --background-start-rgb: 214, 219, 220;
   --background-end-rgb: 255, 255, 255;
+  /* Time-of-day UI tokens (IST clock drives these) */
+  --text: #eef1ff;
+  --muted: #b5bcdf;
+  --border: rgba(255, 255, 255, 0.3);
+  --card: rgba(10, 18, 60, 0.33);
+  --tint: rgba(10, 20, 70, 0.12);
+  --accent: #22d3ee;
+  --accent2: #6366f1;
+  --glow: 0.8;
+  --heading-shadow: 0 2px 18px rgba(0, 0, 0, 0.2);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -16,29 +26,246 @@
   }
 }
 
+html {
+  scroll-behavior: smooth;
+  /* remove default right-edge scrollbar chrome */
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
 body {
-  color: "white";
-  background: url("/images/mondstadt.jpg");
-  background-attachment: fixed;
-  background-size: cover;
+  margin: 0;
+  color: var(--text);
+  background: #10151f;
+  overflow-x: hidden;
+  scrollbar-width: none;
+}
+
+body::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+.page-shell,
+.content,
+.main-col {
+  scrollbar-width: none;
+}
+
+.page-shell::-webkit-scrollbar,
+.content::-webkit-scrollbar,
+.main-col::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
 }
 
 .scrollable-section {
-  overflow-y: auto;
-  height: 100vh;
-  background-attachment: fixed;
-  background-size: cover;
-
-  /* Hide the scrollbar */
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+  overflow: visible;
+  height: auto;
+  background: none;
 }
 
 .fixed-nav {
   position: fixed;
-  background: url("/images/mondstadt.jpg");
-  background-attachment: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  background: var(--card);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+
+.tod-heading {
+  color: var(--text);
+  text-shadow: var(--heading-shadow);
+}
+
+.tod-muted {
+  color: var(--muted);
+}
+
+.tod-rule {
+  border-bottom: 2px solid var(--border);
+}
+
+.glass-card {
+  width: 100%;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--card);
+  backdrop-filter: blur(14px);
+  color: var(--text);
+}
+
+.glass-card h1,
+.glass-card h2,
+.glass-card .tod-heading {
+  color: var(--text);
+  text-shadow: var(--heading-shadow);
+  border-color: var(--border) !important;
+}
+
+.glass-card p,
+.glass-card span,
+.glass-card td,
+.glass-card th,
+.glass-card li {
+  color: inherit;
+}
+
+/* Existing text-white utilities track the time-of-day font colour */
+.glass-card .text-white,
+.content .text-white,
+.fixed-nav .text-white {
+  color: var(--text) !important;
+}
+
+.glass-card .border-white {
+  border-color: var(--border) !important;
+}
+
+/* ---- Time-of-day sky layers (bg-cycle.html) ---- */
+.sky-layer {
+  position: fixed;
+  inset: 0;
   background-size: cover;
+  background-position: center;
+  will-change: opacity, filter;
+  pointer-events: none;
+  z-index: 0;
+}
+
+#l0 {
+  background-image: url("/images/day.webp");
+}
+
+#l1 {
+  background-image: url("/images/sunset.webp");
+  opacity: 0;
+}
+
+#l2 {
+  background-image: url("/images/night.webp");
+  opacity: 0;
+}
+
+.sky-orb {
+  position: fixed;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  will-change: left, top, opacity;
+  z-index: 1;
+}
+
+#sun {
+  --sunc: rgb(255, 246, 208);
+  width: clamp(70px, 9vw, 150px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #fffdf0 0 30%,
+    var(--sunc) 34% 58%,
+    transparent 72%
+  );
+  box-shadow: 0 0 110px 55px color-mix(in srgb, var(--sunc) 55%, transparent);
+}
+
+#moon {
+  width: clamp(90px, 13vw, 230px);
+  aspect-ratio: 0.8798;
+  background: url("/images/moon.png") center / contain no-repeat;
+  filter: drop-shadow(0 0 calc(12px + 14px * var(--glow)) rgba(215, 235, 255, 0.55));
+}
+
+#tint {
+  position: fixed;
+  inset: 0;
+  background: var(--tint);
+  pointer-events: none;
+  z-index: 1;
+}
+
+#vig {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.35));
+}
+
+.content {
+  position: relative;
+  z-index: 2;
+  padding-top: 4.5rem;
+}
+
+.sky-sim {
+  margin: 2rem 0 3rem;
+}
+
+.sky-sim h2 {
+  font-size: 1.5rem;
+  margin: 0 0 0.6rem;
+  letter-spacing: -0.02em;
+}
+
+.sky-sim__hint {
+  color: var(--muted);
+  margin: 0;
+}
+
+.eyebrow {
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.6rem;
+}
+
+.sky-sim__clock {
+  margin: 0.8rem 0 0;
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  backdrop-filter: blur(12px);
+  font-size: 0.85rem;
+  width: 100%;
+  box-sizing: border-box;
+  color: var(--text);
+}
+
+.sky-sim__clock input {
+  flex: 1;
+  accent-color: var(--text);
+}
+
+.sky-sim__clock button {
+  font: inherit;
+  color: var(--text);
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.25rem 0.7rem;
+  cursor: pointer;
+}
+
+#t {
+  min-width: 5.5em;
+  font-variant-numeric: tabular-nums;
 }
 
 @keyframes slideRightToLeft {
@@ -1273,16 +1500,378 @@ body {
     opacity: 0;
     transform: translateX(3%);
   }
-  /* 50% {
-    opacity: 1;
-    transform: translateX(-1%);
-  } */
   100% {
     opacity: 1;
     transform: translateX(0);
   }
 }
 
-.content-enter {
-  animation: slideIn 0.6s forwards;
+@keyframes panelEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.content-enter,
+.panel-enter {
+  animation: panelEnter 220ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+/* Project Gallery — wiki-style main + side list */
+.project-info-card,
+.project-skills-card,
+.contact-card {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  padding: 1rem 1.1rem;
+}
+
+.project-link-btn,
+.contact-action-btn {
+  min-height: 44px;
+  padding: 0.65rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--text);
+  font-weight: 700;
+  text-align: center;
+  transition: opacity 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.project-link-btn:hover,
+.contact-action-btn:hover {
+  background: color-mix(in srgb, var(--accent) 34%, transparent);
+}
+
+.project-link-btn:active,
+.contact-action-btn:active,
+.project-nav-item:active,
+.contact-social-chip:active,
+.project-skill-chip:active {
+  transform: scale(0.96);
+}
+
+.contact-action-btn--secondary {
+  background: color-mix(in srgb, var(--accent2) 18%, transparent);
+}
+
+.contact-action-btn--secondary:hover {
+  background: color-mix(in srgb, var(--accent2) 28%, transparent);
+}
+
+.project-skills-scroll {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+}
+
+.project-skill-chip,
+.contact-social-chip {
+  flex: 0 0 auto;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--card) 70%, #000 30%);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: opacity 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.contact-social-chip:hover {
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.project-nav-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 0.6rem;
+  background: color-mix(in srgb, var(--card) 75%, transparent);
+}
+
+.project-nav-item {
+  min-height: 44px;
+  width: 100%;
+  text-align: left;
+  padding: 0.65rem 0.85rem;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  color: var(--muted);
+  font-weight: 700;
+  transition: opacity 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    border-color 0ms, background-color 0ms, color 0ms;
+}
+
+.project-nav-item:hover {
+  color: var(--text);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.project-nav-item.is-active {
+  color: var(--text);
+  border-color: var(--border);
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
+}
+
+@media (max-width: 767px) {
+  .project-nav-panel {
+    flex-direction: row;
+    overflow-x: auto;
+    touch-action: pan-y;
+  }
+
+  .project-nav-item {
+    flex: 0 0 auto;
+    width: auto;
+  }
+}
+
+/* ---- Left winding journey trail (bg-cycle.html) ---- */
+.left-col {
+  position: relative;
+  min-height: 1px;
+}
+
+#trail {
+  position: fixed;
+  left: clamp(6px, 2vw, 28px);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 64px;
+  height: var(--h, 420px);
+  z-index: 4;
+}
+
+#tsvg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+#track {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 2;
+  stroke-dasharray: 3 6;
+  stroke-linecap: round;
+}
+
+#prog {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 calc(2px + 6px * var(--glow, 0)) var(--text));
+}
+
+#hero circle {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+#hero circle:first-child {
+  fill: var(--text);
+  opacity: 0.25;
+  animation: halo 2.4s ease-in-out infinite alternate;
+}
+
+#hero circle:last-child {
+  fill: var(--text);
+}
+
+@keyframes halo {
+  to {
+    transform: scale(1.55);
+    opacity: 0.08;
+  }
+}
+
+#stops {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+#stops li {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+
+#stops a {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  background: var(--card);
+  backdrop-filter: blur(8px);
+  color: var(--text);
+  font-size: 0.72rem;
+  text-decoration: none;
+  transition: all 0.4s;
+}
+
+#stops li.done a {
+  background: var(--text);
+  color: #0b1020;
+  border-color: var(--text);
+}
+
+#stops li.now a {
+  box-shadow: 0 0 0 5px var(--border);
+}
+
+#stops span {
+  position: absolute;
+  left: calc(79px - var(--x));
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  font-size: 0.82rem;
+  color: var(--muted);
+  transition: color 0.3s;
+  pointer-events: none;
+}
+
+#stops li.now span {
+  color: var(--text);
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  #stops span {
+    display: none;
+  }
+  #trail {
+    left: 2px;
+    transform: translateY(-50%) scale(0.8);
+    transform-origin: left center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  #hero circle:first-child {
+    animation: none;
+  }
+  .content-enter,
+  .panel-enter {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  .project-link-btn,
+  .contact-action-btn,
+  .project-nav-item,
+  .contact-social-chip,
+  .project-skill-chip {
+    transition: none;
+  }
+}
+
+/* ---- Skills constellation ---- */
+.skills-graph {
+  margin-top: 1.25rem;
+}
+
+.skills-graph__tools {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.skills-graph__search {
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.4rem 0.9rem;
+  min-width: 11rem;
+}
+
+.skills-graph__search::placeholder {
+  color: var(--muted);
+}
+
+.skills-graph__cats {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.skills-graph__cats button {
+  font: inherit;
+  font-size: 0.78rem;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.3rem 0.7rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.skills-graph__cats button::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c, var(--text));
+}
+
+.skills-graph__cats button.on {
+  background: var(--text);
+  color: #0b1020;
+}
+
+.skills-graph__wrap {
+  height: clamp(360px, 58vh, 500px);
+  margin-top: 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  background: rgba(5, 8, 20, 0.35);
+}
+
+.skills-graph__wrap canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: pan-y;
+  cursor: default;
+}
+
+.skills-graph__detail {
+  margin-top: 0.7rem;
+  font-size: 0.88rem;
+  color: var(--muted);
+  min-height: 2.6em;
 }
