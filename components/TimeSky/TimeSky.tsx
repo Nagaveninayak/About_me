@@ -39,11 +39,137 @@ type SkyEls = {
   l2: HTMLDivElement;
   sun: HTMLDivElement;
   moon: HTMLDivElement;
+  glow: HTMLDivElement;
 };
 
 let skyEls: SkyEls | null = null;
 let manualMode = false;
 const clockListeners = new Set<(label: string, minutes: number) => void>();
+
+const DAWN_COLORS = [
+  { bg: "#ffd7b0", glow: "rgba(255, 200, 150, .8)", halo: "rgba(243, 196, 163, .4)" },
+  { bg: "#f3c4c0", glow: "rgba(244, 170, 176, .8)", halo: "rgba(232, 160, 168, .4)" },
+  { bg: "#ffe7c2", glow: "rgba(255, 230, 180, .85)", halo: "rgba(246, 226, 168, .4)" },
+  { bg: "#f4b8b0", glow: "rgba(244, 184, 176, .8)", halo: "rgba(232, 160, 168, .35)" },
+  { bg: "#f6e2a8", glow: "rgba(246, 226, 168, .85)", halo: "rgba(196, 153, 82, .3)" },
+] as const;
+
+const SUNSET_COLORS = [
+  { bg: "#f4b05a", glow: "rgba(244, 176, 90, .9)", halo: "rgba(224, 112, 58, .4)" },
+  { bg: "#e0703a", glow: "rgba(224, 112, 58, .85)", halo: "rgba(224, 112, 58, .4)" },
+  { bg: "#ff8a6a", glow: "rgba(255, 138, 106, .9)", halo: "rgba(255, 138, 106, .4)" },
+  { bg: "#c49952", glow: "rgba(196, 153, 82, .9)", halo: "rgba(196, 153, 82, .4)" },
+  { bg: "#ffd08a", glow: "rgba(255, 208, 138, .9)", halo: "rgba(244, 176, 90, .35)" },
+] as const;
+
+function spawnGlowParticle(
+  parent: HTMLElement,
+  className: string,
+  style: Record<string, string>
+) {
+  const node = document.createElement("div");
+  node.className = className;
+  Object.assign(node.style, style);
+  parent.appendChild(node);
+  return node;
+}
+
+function populateSkyGlow(root: HTMLElement) {
+  if (root.dataset.ready === "1") return;
+  root.dataset.ready = "1";
+
+  const night = root.querySelector<HTMLElement>('[data-mood="night"]');
+  const dawn = root.querySelector<HTMLElement>('[data-mood="dawn"]');
+  const noon = root.querySelector<HTMLElement>('[data-mood="noon"]');
+  const sunset = root.querySelector<HTMLElement>('[data-mood="sunset"]');
+  const rays = root.querySelector<HTMLElement>("[data-rays]");
+
+  if (night) {
+    for (let i = 0; i < 48; i += 1) {
+      const s = 3 + Math.random() * 5;
+      spawnGlowParticle(night, "sky-glow__firefly", {
+        width: `${s}px`,
+        height: `${s}px`,
+        left: `${2 + Math.random() * 96}%`,
+        top: `${4 + Math.random() * 88}%`,
+        animationDuration: `${6 + Math.random() * 6}s, ${2.2 + Math.random() * 2.4}s`,
+        animationDelay: `${-Math.random() * 8}s, ${-Math.random() * 3}s`,
+      });
+    }
+  }
+
+  if (dawn) {
+    for (let i = 0; i < 42; i += 1) {
+      const s = 4 + Math.random() * 4.5;
+      const c = DAWN_COLORS[i % DAWN_COLORS.length];
+      spawnGlowParticle(dawn, "sky-glow__dawn-fly", {
+        width: `${s}px`,
+        height: `${s}px`,
+        left: `${2 + Math.random() * 96}%`,
+        top: `${6 + Math.random() * 84}%`,
+        background: c.bg,
+        boxShadow: `0 0 12px 4px ${c.glow}, 0 0 26px 9px ${c.halo}`,
+        animationDuration: `${11 + Math.random() * 5}s, ${3.6 + Math.random() * 2}s`,
+        animationDelay: `${-Math.random() * 12}s, ${-Math.random() * 4}s`,
+      });
+    }
+  }
+
+  if (noon) {
+    for (let i = 0; i < 36; i += 1) {
+      const s = 3.5 + Math.random() * 3;
+      spawnGlowParticle(noon, "sky-glow__sparkle", {
+        width: `${s}px`,
+        height: `${s}px`,
+        left: `${2 + Math.random() * 96}%`,
+        top: `${4 + Math.random() * 80}%`,
+        animationDelay: `${-Math.random() * 3.2}s`,
+        animationDuration: `${2.4 + Math.random() * 1.6}s`,
+      });
+    }
+  }
+
+  if (sunset) {
+    for (let i = 0; i < 42; i += 1) {
+      const s = 3 + Math.random() * 4.5;
+      const c = SUNSET_COLORS[i % SUNSET_COLORS.length];
+      spawnGlowParticle(sunset, "sky-glow__ember", {
+        width: `${s}px`,
+        height: `${s}px`,
+        left: `${2 + Math.random() * 96}%`,
+        top: `${10 + Math.random() * 80}%`,
+        background: c.bg,
+        boxShadow: `0 0 10px 3px ${c.glow}, 0 0 22px 7px ${c.halo}`,
+        animationDuration: `${7 + Math.random() * 5}s, ${2.4 + Math.random() * 2.2}s`,
+        animationDelay: `${-Math.random() * 9}s, ${-Math.random() * 3}s`,
+      });
+    }
+  }
+
+  if (rays) {
+    for (let i = 0; i < 8; i += 1) {
+      const r = -18 + i * 5.5;
+      const ray = spawnGlowParticle(rays, "sky-glow__ray", {
+        left: `${4 + i * 12}%`,
+        animationDelay: `${-i * 1.1}s`,
+        transform: `rotate(${r}deg)`,
+      });
+      ray.style.setProperty("--r", `${r}deg`);
+    }
+  }
+}
+
+function setGlowMoods(h: number, day: number, dusk: number, night: number) {
+  if (!skyEls?.glow) return;
+  const boost = (v: number) => Math.min(1, Math.pow(Math.max(0, v), 0.65) * 1.15);
+  const dawn = h < 12 ? dusk : 0;
+  const sunset = h >= 12 ? dusk : 0;
+  const root = skyEls.glow.style;
+  root.setProperty("--fx-night", boost(night).toFixed(3));
+  root.setProperty("--fx-dawn", boost(dawn).toFixed(3));
+  root.setProperty("--fx-noon", boost(day).toFixed(3));
+  root.setProperty("--fx-sunset", boost(sunset).toFixed(3));
+}
 
 function hexToRgbaParts(h: string): number[] {
   const raw = h.slice(1);
@@ -111,6 +237,26 @@ function applyHour(h: number) {
       : "0 2px 18px rgba(0,0,0,.2)"
   );
 
+  // Portrait glow: darker teal at midday, dark orange at dusk, deep navy at night
+  const dayA = [34, 98, 95]; // darker #3E9E99
+  const dayB = [18, 58, 56];
+  const duskA = [156, 72, 28];
+  const duskB = [98, 40, 36];
+  const nightA = [28, 36, 58];
+  const nightB = [8, 12, 24];
+  const mix3 = (a: number[], b: number[], c: number[]) =>
+    [0, 1, 2].map((i) =>
+      Math.round(a[i] * w[0] + b[i] * w[1] + c[i] * w[2])
+    );
+  const g1 = mix3(dayA, duskA, nightA);
+  const g2 = mix3(dayB, duskB, nightB);
+  root.setProperty("--about-glow", `rgb(${g1.join(",")})`);
+  root.setProperty("--about-glow-2", `rgb(${g2.join(",")})`);
+  root.setProperty(
+    "--about-glow-strength",
+    (0.82 + 0.14 * (w[0] + w[1])).toFixed(2)
+  );
+
   const placeOrb = (el: HTMLDivElement, p: number) => {
     const q = Math.min(Math.max(p, 0), 1);
     const e = Math.sin(Math.PI * q);
@@ -130,6 +276,7 @@ function applyHour(h: number) {
   );
   sun.style.transform = `translate(-50%,-50%) scale(${(1 + (1 - k) * 0.45).toFixed(2)})`;
   placeOrb(moon, (h >= 18.5 ? h - 18.5 : h + 5.5) / 11.5);
+  setGlowMoods(h, w[0], w[1], w[2]);
 
   const hh = Math.floor(h);
   const mm = Math.floor((h - hh) * 60);
@@ -148,6 +295,7 @@ export function TimeSky({ simulatorOnly = false }: TimeSkyProps) {
   const l2 = useRef<HTMLDivElement>(null);
   const sun = useRef<HTMLDivElement>(null);
   const moon = useRef<HTMLDivElement>(null);
+  const glow = useRef<HTMLDivElement>(null);
   const [slider, setSlider] = useState(0);
   const [clockLabel, setClockLabel] = useState("00:00 IST");
   const [playing, setPlaying] = useState(false);
@@ -160,15 +308,18 @@ export function TimeSky({ simulatorOnly = false }: TimeSkyProps) {
       !l1.current ||
       !l2.current ||
       !sun.current ||
-      !moon.current
+      !moon.current ||
+      !glow.current
     )
       return;
+    populateSkyGlow(glow.current);
     skyEls = {
       l0: l0.current,
       l1: l1.current,
       l2: l2.current,
       sun: sun.current,
       moon: moon.current,
+      glow: glow.current,
     };
     const tick = () => {
       if (!manualMode) applyHour(istHour());
@@ -217,21 +368,23 @@ export function TimeSky({ simulatorOnly = false }: TimeSkyProps) {
   if (simulatorOnly) {
     return (
       <section id="sim" className="sky-sim">
-        <div className="glass-card">
-          <p className="eyebrow">Playable sky</p>
-          <h2>Try any time of day</h2>
-          <p className="sky-sim__hint">
-            Drag the slider to see the sky, sun, moon, fonts and borders change.
-            “Live” returns to real IST.
-          </p>
+        <div className="sky-sim__card glass-card">
+          <div className="sky-sim__meta">
+            <p className="eyebrow sky-sim__eyebrow">Sky</p>
+            <span id="t" className="sky-sim__time">
+              {clockLabel}
+            </span>
+          </div>
+
           <div id="clock" className="sky-sim__clock">
-            <span id="t">{clockLabel}</span>
             <input
               id="s"
+              className="sky-sim__slider"
               type="range"
               min={0}
               max={1439}
               value={slider}
+              aria-label="Time of day"
               onChange={(e) => {
                 setPlaying(false);
                 manualMode = true;
@@ -240,9 +393,13 @@ export function TimeSky({ simulatorOnly = false }: TimeSkyProps) {
                 applyHour(v / 60);
               }}
             />
+          </div>
+
+          <div className="sky-sim__actions">
             <button
               type="button"
               id="play"
+              className="sky-sim__btn"
               onClick={() => setPlaying((p) => !p)}
             >
               {playing ? "Pause" : "Play"}
@@ -250,6 +407,7 @@ export function TimeSky({ simulatorOnly = false }: TimeSkyProps) {
             <button
               type="button"
               id="live"
+              className="sky-sim__btn"
               onClick={() => {
                 setPlaying(false);
                 manualMode = false;
@@ -271,6 +429,13 @@ export function TimeSky({ simulatorOnly = false }: TimeSkyProps) {
       <div className="sky-layer" id="l2" ref={l2} aria-hidden />
       <div id="sun" className="sky-orb" ref={sun} aria-hidden />
       <div id="moon" className="sky-orb" ref={moon} aria-hidden />
+      <div className="sky-glow" ref={glow} aria-hidden>
+        <div className="sky-glow__mood" data-mood="night" />
+        <div className="sky-glow__mood" data-mood="dawn" />
+        <div className="sky-glow__rays" data-rays />
+        <div className="sky-glow__mood" data-mood="noon" />
+        <div className="sky-glow__mood" data-mood="sunset" />
+      </div>
       <div id="tint" aria-hidden />
       <div id="vig" aria-hidden />
     </>

@@ -25,16 +25,18 @@ function HomePage() {
           <nav className="lg:basis-2/12 text-center lg:inline hidden left-col">
             <LeftBarNav />
           </nav>
-          <section className="lg:basis-8/12 lg:inline px-5 lg:px-0 main-col">
+          <section className="lg:basis-8/12 xl:basis-9/12 lg:inline px-5 lg:px-0 main-col">
             <Overview
               aboutRef={aboutRef}
               projectRef={projectRef}
               contactRef={contactRef}
               skillRef={skillRef}
             />
-            <TimeSky simulatorOnly />
           </section>
         </div>
+        <aside className="right-col sky-sim-dock" aria-label="Playable sky">
+          <TimeSky simulatorOnly />
+        </aside>
         <Footer />
       </div>
     </div>

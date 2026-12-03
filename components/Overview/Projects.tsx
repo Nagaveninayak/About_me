@@ -1,3 +1,4 @@
+/*
 import { useState } from "react";
 import { PROJECT_INFORMATION } from "@/constants/ProjectConstants";
 
@@ -79,4 +80,10 @@ export function Projects() {
       </section>
     </div>
   );
+}
+*/
+
+/** Legacy gallery kept for reference — active UI lives in Projects_Gallery.tsx */
+export function Projects() {
+  return null;
 }
