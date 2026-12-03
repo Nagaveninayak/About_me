@@ -2495,13 +2495,13 @@ body::-webkit-scrollbar {
 
 .about-me {
   overflow-x: hidden;
-  padding-bottom: 0.45rem;
+  padding-bottom: 0;
 }
 
 .about-me__flow {
-  margin-top: 1.15rem;
+  margin-top: 0.85rem;
   margin-bottom: 0;
-  height: clamp(360px, 58vh, 560px);
+  height: clamp(300px, 46vh, 460px);
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -2536,13 +2536,26 @@ body::-webkit-scrollbar {
   box-sizing: border-box;
   height: 100%;
   min-height: 100%;
-  padding: 0.1rem 0.1rem 0.15rem;
+  max-height: 100%;
+  padding: 0;
   overflow: hidden;
+  flex-shrink: 0;
   scroll-snap-align: start;
   scroll-snap-stop: always;
 }
 
-.about-me__panel::after {
+.about-me__stage {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 100%;
+  margin: 0;
+  padding: 1.6rem 0.15rem 1.75rem;
+}
+
+.about-me__stage::after {
   content: "";
   display: table;
   clear: both;
@@ -2552,11 +2565,11 @@ body::-webkit-scrollbar {
   position: relative;
   width: min(46%, 280px);
   margin: 0.35rem 0 1.1rem;
-  padding: 0.85rem 0.75rem;
+  padding: 0.75rem 0.75rem;
   box-sizing: content-box;
   border: 0;
   background: transparent;
-  shape-margin: 1.1rem;
+  shape-margin: 1.05rem;
 }
 
 .about-me__float--right {
@@ -2624,8 +2637,12 @@ body::-webkit-scrollbar {
 .about-me__body {
   font-size: 0.98rem;
   line-height: 1.65;
-  margin: 0 0 0.75rem;
+  margin: 0 0 0.55rem;
   text-wrap: pretty;
+}
+
+.about-me__body:last-child {
+  margin-bottom: 0;
 }
 
 .kinetic-line {
@@ -2947,15 +2964,19 @@ body::-webkit-scrollbar {
 
 @media (max-width: 860px) {
   .about-me__panel {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
     overflow-x: hidden;
     overflow-y: auto;
   }
 
-  .about-me__panel::after {
+  .about-me__stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.4rem 0.15rem 1.55rem;
+  }
+
+  .about-me__stage::after {
     display: none;
   }
 
@@ -2964,8 +2985,8 @@ body::-webkit-scrollbar {
   .about-me__float--right {
     float: none;
     order: 0;
-    width: min(72%, 240px);
-    margin: 0 auto 0.85rem;
+    width: min(72%, 220px);
+    margin: 0.45rem auto 1rem;
     padding: 0.55rem 0.45rem;
     shape-outside: none;
     shape-margin: 0;
@@ -2977,6 +2998,7 @@ body::-webkit-scrollbar {
     display: block;
     width: 100%;
     margin-top: 0;
+    text-align: center;
   }
 
   .about-me__title {

@@ -68,10 +68,15 @@ function KineticText({
 }
 
 const SCROLL_DEADBAND = 2;
+const AUTO_PATH_DELAY_MS = 5000;
 
 export function About_Me() {
   const sections = ABOUT_SECTIONS;
   const lastIndex = sections.length - 1;
+  const pathIndex = Math.max(
+    0,
+    sections.findIndex((section) => section.id === "path")
+  );
   const [activeIndex, setActiveIndex] = useState(0);
   const [reduceMotion, setReduceMotion] = useState(false);
   const [replayTick, setReplayTick] = useState(0);
@@ -85,6 +90,7 @@ export function About_Me() {
   const reachedSecond = useRef(false);
   const passThroughRef = useRef(false);
   const activeIndexRef = useRef(0);
+  const autoPathConsumed = useRef(false);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -112,26 +118,102 @@ export function About_Me() {
     setPassThrough(next);
   }, []);
 
+  const syncPanelHeights = useCallback(() => {
+    const scroller = scrollRef.current;
+    if (!scroller) return;
+    const height = scroller.clientHeight;
+    panelRefs.current.forEach((panel) => {
+      if (!panel) return;
+      panel.style.height = `${height}px`;
+      panel.style.minHeight = `${height}px`;
+    });
+  }, []);
+
   const goTo = useCallback(
-    (index: number) => {
+    (index: number, options?: { fromAuto?: boolean }) => {
+      if (!options?.fromAuto) autoPathConsumed.current = true;
       const next = Math.max(0, Math.min(lastIndex, index));
       setPass(false);
       setActiveIndex(next);
       setReplayTick((tick) => tick + 1);
-      const panel = panelRefs.current[next];
       const scroller = scrollRef.current;
-      if (!panel || !scroller) return;
+      if (!scroller) return;
+      syncPanelHeights();
+      const top = next * scroller.clientHeight;
       syncingFromClick.current = true;
       scroller.scrollTo({
-        top: panel.offsetTop,
+        top,
         behavior: reduceMotion ? "auto" : "smooth",
       });
       window.setTimeout(() => {
+        // Hard-snap so neighboring panels never peek through.
+        scroller.scrollTo({
+          top: next * scroller.clientHeight,
+          behavior: "auto",
+        });
         syncingFromClick.current = false;
-      }, reduceMotion ? 0 : 320);
+      }, reduceMotion ? 0 : 420);
     },
-    [lastIndex, reduceMotion, setPass]
+    [lastIndex, reduceMotion, setPass, syncPanelHeights]
   );
+
+  useEffect(() => {
+    const scroller = scrollRef.current;
+    if (!scroller) return;
+    syncPanelHeights();
+    const observer = new ResizeObserver(() => {
+      const index = activeIndexRef.current;
+      syncPanelHeights();
+      scroller.scrollTo({
+        top: index * scroller.clientHeight,
+        behavior: "auto",
+      });
+    });
+    observer.observe(scroller);
+    return () => observer.disconnect();
+  }, [sections.length, syncPanelHeights]);
+
+  // First page load only: auto-advance to PATH after 5s if About wasn't scrolled.
+  useEffect(() => {
+    if (autoPathConsumed.current || pathIndex <= 0) return;
+
+    const scroller = scrollRef.current;
+    let timer = 0;
+
+    const cancelAutoPath = () => {
+      autoPathConsumed.current = true;
+      window.clearTimeout(timer);
+    };
+
+    timer = window.setTimeout(() => {
+      if (autoPathConsumed.current) return;
+      if (activeIndexRef.current !== 0) {
+        autoPathConsumed.current = true;
+        return;
+      }
+      autoPathConsumed.current = true;
+      goTo(pathIndex, { fromAuto: true });
+    }, AUTO_PATH_DELAY_MS);
+
+    const onScroll = () => {
+      if (!scroller || scroller.scrollTop <= SCROLL_DEADBAND) return;
+      cancelAutoPath();
+    };
+
+    const onWheel = (event: WheelEvent) => {
+      if (Math.abs(event.deltaY) < SCROLL_DEADBAND) return;
+      cancelAutoPath();
+    };
+
+    scroller?.addEventListener("scroll", onScroll, { passive: true });
+    scroller?.addEventListener("wheel", onWheel, { passive: true });
+
+    return () => {
+      window.clearTimeout(timer);
+      scroller?.removeEventListener("scroll", onScroll);
+      scroller?.removeEventListener("wheel", onWheel);
+    };
+  }, [goTo, pathIndex]);
 
   useEffect(() => {
     const scroller = scrollRef.current;
@@ -140,17 +222,11 @@ export function About_Me() {
 
     const syncActiveFromScroll = () => {
       if (syncingFromClick.current) return;
-      const mid = scroller.scrollTop + scroller.clientHeight / 2;
-      let closest = 0;
-      let best = Number.POSITIVE_INFINITY;
-      panelRefs.current.forEach((panel, index) => {
-        if (!panel) return;
-        const distance = Math.abs(panel.offsetTop + panel.offsetHeight / 2 - mid);
-        if (distance < best) {
-          best = distance;
-          closest = index;
-        }
-      });
+      const page = Math.max(scroller.clientHeight, 1);
+      const closest = Math.max(
+        0,
+        Math.min(lastIndex, Math.round(scroller.scrollTop / page))
+      );
       setActiveIndex((prev) => {
         if (prev === closest) return prev;
         queueMicrotask(() => setReplayTick((tick) => tick + 1));
@@ -216,6 +292,28 @@ export function About_Me() {
       section?.removeEventListener("mousemove", onMouseMove);
     };
   }, [lastIndex, setPass]);
+
+  // Keep wheel paging aligned to full panel heights.
+  useEffect(() => {
+    const scroller = scrollRef.current;
+    if (!scroller) return;
+
+    const onScrollEnd = () => {
+      if (syncingFromClick.current || passThroughRef.current) return;
+      const page = Math.max(scroller.clientHeight, 1);
+      const closest = Math.max(
+        0,
+        Math.min(lastIndex, Math.round(scroller.scrollTop / page))
+      );
+      const top = closest * page;
+      if (Math.abs(scroller.scrollTop - top) > 1) {
+        scroller.scrollTo({ top, behavior: "auto" });
+      }
+    };
+
+    scroller.addEventListener("scrollend", onScrollEnd);
+    return () => scroller.removeEventListener("scrollend", onScrollEnd);
+  }, [lastIndex]);
 
   return (
     <section
@@ -283,47 +381,49 @@ export function About_Me() {
                 panelRefs.current[index] = node;
               }}
             >
-              <figure
-                className={`about-me__float about-me__float--${section.float}`}
-                style={{
-                  ["--about-mask" as string]: `url(${section.image.src})`,
-                }}
-              >
-                <span className="about-me__float-tone" aria-hidden="true" />
-                <Image
-                  src={section.image}
-                  alt={section.imageAlt}
-                  className="about-me__float-img"
-                  sizes="(max-width: 768px) 48vw, 300px"
-                  priority={index === 0}
-                />
-              </figure>
+              <div className="about-me__stage">
+                <figure
+                  className={`about-me__float about-me__float--${section.float}`}
+                  style={{
+                    ["--about-mask" as string]: `url(${section.image.src})`,
+                  }}
+                >
+                  <span className="about-me__float-tone" aria-hidden="true" />
+                  <Image
+                    src={section.image}
+                    alt={section.imageAlt}
+                    className="about-me__float-img"
+                    sizes="(max-width: 768px) 48vw, 300px"
+                    priority={index === 0}
+                  />
+                </figure>
 
-              <div className="about-me__copy">
-                <KineticText
-                  as="p"
-                  className="about-me__eyebrow tod-muted"
-                  text={section.eyebrow}
-                  mode="words"
-                  replayKey={replayKey}
-                />
-                <KineticText
-                  as="h2"
-                  className="about-me__title tod-heading"
-                  text={section.title}
-                  mode="chars"
-                  replayKey={replayKey}
-                />
-                {section.paragraphs.map((paragraph) => (
+                <div className="about-me__copy">
                   <KineticText
-                    key={paragraph}
                     as="p"
-                    className="about-me__body tod-muted"
-                    text={paragraph}
+                    className="about-me__eyebrow tod-muted"
+                    text={section.eyebrow}
                     mode="words"
                     replayKey={replayKey}
                   />
-                ))}
+                  <KineticText
+                    as="h2"
+                    className="about-me__title tod-heading"
+                    text={section.title}
+                    mode="chars"
+                    replayKey={replayKey}
+                  />
+                  {section.paragraphs.map((paragraph) => (
+                    <KineticText
+                      key={paragraph}
+                      as="p"
+                      className="about-me__body tod-muted"
+                      text={paragraph}
+                      mode="words"
+                      replayKey={replayKey}
+                    />
+                  ))}
+                </div>
               </div>
             </article>
           );

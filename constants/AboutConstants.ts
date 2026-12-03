@@ -39,7 +39,8 @@ export const ABOUT_SECTIONS: AboutSection[] = [
     title: "Building systems",
     paragraphs: [
       "A software engineer with 5+ years of experience building web applications and production-grade SaaS products. From designing APIs and data models to optimizing performance and delivering complete features, I enjoy working across the entire engineering lifecycle.",
-      "My curiosity extends beyond writing code — exploring system design, distributed systems, emerging technologies and the engineering decisions that make products reliable at scale. I hold a Bachelor's degree in Electronics and Communication Engineering from Dr. Ambedkar Institute of Technology, Bengaluru.",
+      "My curiosity extends beyond writing code, exploring system design, distributed systems, emerging technologies and the engineering decisions that make products reliable at scale.",
+      "I hold a Bachelor's degree in Electronics and Communication Engineering from Dr. Ambedkar Institute of Technology, Bengaluru.",
     ],
     // paragraphs: [
     //   "Software engineer with a passion for building web applications and mobile applications. Loves to architecture system while exploring new technologies.",
