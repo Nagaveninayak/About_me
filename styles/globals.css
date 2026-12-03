@@ -2501,7 +2501,8 @@ body::-webkit-scrollbar {
 .about-me__flow {
   margin-top: 0.85rem;
   margin-bottom: 0;
-  height: clamp(300px, 46vh, 460px);
+  height: clamp(440px, 68vh, 720px);
+  min-height: 440px;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -2542,17 +2543,24 @@ body::-webkit-scrollbar {
   flex-shrink: 0;
   scroll-snap-align: start;
   scroll-snap-stop: always;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.about-me__panel::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
 }
 
 .about-me__stage {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  transform: translateY(-50%);
+  position: relative;
   width: 100%;
   margin: 0;
-  padding: 1.6rem 0.15rem 1.75rem;
+  padding: 2.1rem 0.25rem 2.25rem;
 }
 
 .about-me__stage::after {
@@ -2963,9 +2971,15 @@ body::-webkit-scrollbar {
 }
 
 @media (max-width: 860px) {
+  .about-me__flow {
+    /* Keep a tall, stable card height on tablets/phones */
+    height: 640px;
+    min-height: 640px;
+    max-height: none;
+  }
+
   .about-me__panel {
-    overflow-x: hidden;
-    overflow-y: auto;
+    overflow: hidden;
   }
 
   .about-me__stage {
@@ -2973,7 +2987,7 @@ body::-webkit-scrollbar {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 1.4rem 0.15rem 1.55rem;
+    padding: 1.5rem 0.2rem 1.65rem;
   }
 
   .about-me__stage::after {
@@ -2985,9 +2999,9 @@ body::-webkit-scrollbar {
   .about-me__float--right {
     float: none;
     order: 0;
-    width: min(72%, 220px);
-    margin: 0.45rem auto 1rem;
-    padding: 0.55rem 0.45rem;
+    width: min(56%, 190px);
+    margin: 0.35rem auto 0.85rem;
+    padding: 0.45rem 0.4rem;
     shape-outside: none;
     shape-margin: 0;
     flex-shrink: 0;
@@ -3002,7 +3016,11 @@ body::-webkit-scrollbar {
   }
 
   .about-me__title {
-    font-size: clamp(1.45rem, 7vw, 1.9rem);
+    font-size: clamp(1.35rem, 6.5vw, 1.75rem);
+  }
+
+  .about-me__body {
+    font-size: 0.92rem;
   }
 
   .contact-me__panel {
@@ -3040,6 +3058,24 @@ body::-webkit-scrollbar {
 
   .projects-bento__card--tall {
     min-height: 200px;
+  }
+}
+
+@media (max-width: 480px) {
+  .about-me__flow {
+    height: 620px;
+    min-height: 620px;
+  }
+
+  .about-me__float,
+  .about-me__float--left,
+  .about-me__float--right {
+    width: min(52%, 168px);
+    margin: 0.25rem auto 0.7rem;
+  }
+
+  .about-me__stage {
+    padding: 1.25rem 0.15rem 1.4rem;
   }
 }
 
