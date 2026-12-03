@@ -102,7 +102,8 @@ export function Contact() {
 
           <a
             href={CONTACT.resumeHref}
-            download
+            target="_blank"
+            rel="noopener noreferrer"
             className="contact-me__resume"
           >
             {DownloadIcon}
